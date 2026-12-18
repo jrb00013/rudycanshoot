@@ -1,3 +1,4 @@
+import { copyImageToClipboard } from "./clipboard.js";
 import { resolveWindowArea } from "./x11_window.js";
 import { execFile, execFileSync } from "node:child_process";
 import { promisify } from "node:util";
@@ -333,6 +334,15 @@ $g.Dispose(); $bmp.Dispose()
   await execFileAsync("powershell", ["-Command", script]);
 }
 
+async function copyToClipboardQuiet(path) {
+  if (process.env.RUDYCANSHOOT_NO_CLIPBOARD) return;
+  try {
+    await copyImageToClipboard(path);
+  } catch (e) {
+    console.error(`rudycanshoot: clipboard copy failed: ${e.message}`);
+  }
+}
+
 export async function takeScreenshot(opts = {}) {
   const {
     outputDir = defaultOutputDir(),
@@ -354,8 +364,10 @@ export async function takeScreenshot(opts = {}) {
     await captureWindows(outputPath);
   } else {
     const actual = await captureLinux(outputPath, { window: windowMode, windowTitle, raise, area });
+    await copyToClipboardQuiet(actual || outputPath);
     return actual || outputPath;
   }
 
+  await copyToClipboardQuiet(outputPath);
   return outputPath;
 }
