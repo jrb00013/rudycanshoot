@@ -51,6 +51,7 @@ server.tool(
   },
   async ({ mode, area, window_title, raise, filename, outputDir }) => {
     const path = await takeScreenshot({
+      copy: true,
       window: mode === "window" || Boolean(window_title),
       windowTitle: window_title,
       raise,

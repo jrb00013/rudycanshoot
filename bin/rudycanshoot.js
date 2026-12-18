@@ -36,6 +36,7 @@ program
   .action(async (opts) => {
     const { takeScreenshot } = await import("../src/screenshot.js");
     const path = await takeScreenshot({
+      copy: true,
       window: opts.mode === "window" || Boolean(opts.title),
       windowTitle: opts.title,
       raise: Boolean(opts.raise),

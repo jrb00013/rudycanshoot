@@ -351,6 +351,7 @@ export async function takeScreenshot(opts = {}) {
     windowTitle = null,
     raise = false,
     area = null,
+    copy = false,
   } = opts;
 
   const outputPath = resolve(join(outputDir, filename));
@@ -364,10 +365,11 @@ export async function takeScreenshot(opts = {}) {
     await captureWindows(outputPath);
   } else {
     const actual = await captureLinux(outputPath, { window: windowMode, windowTitle, raise, area });
-    await copyToClipboardQuiet(actual || outputPath);
-    return actual || outputPath;
+    const finalPath = actual || outputPath;
+    if (copy && finalPath.toLowerCase().endsWith(".png")) await copyToClipboardQuiet(finalPath);
+    return finalPath;
   }
 
-  await copyToClipboardQuiet(outputPath);
+  if (copy) await copyToClipboardQuiet(outputPath);
   return outputPath;
 }
