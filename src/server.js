@@ -8,6 +8,7 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { takeScreenshot, defaultOutputDir } from "./screenshot.js";
 import { ensureDisplayEnv } from "./display.js";
+import { captureResult, imageBlock } from "./mcp_content.js";
 
 const execFileAsync = promisify(execFile);
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -58,22 +59,7 @@ server.tool(
       filename,
       outputDir,
     });
-    return {
-      content: [
-        {
-          type: "text",
-          text: `Screenshot saved: ${path}`,
-        },
-        {
-          type: "resource",
-          resource: {
-            uri: `file://${path}`,
-            mimeType: "image/png",
-            name: basename(path),
-          },
-        },
-      ],
-    };
+    return captureResult("Screenshot saved", path);
   }
 );
 
@@ -100,12 +86,7 @@ server.tool(
       headers: headers && Object.keys(headers).length ? headers : null,
       filename, outputDir,
     });
-    return {
-      content: [
-        { type: "text", text: `URL screenshot saved: ${path}` },
-        { type: "resource", resource: { uri: `file://${path}`, mimeType: "image/png", name: basename(path) } },
-      ],
-    };
+    return captureResult("URL screenshot saved", path);
   }
 );
 
@@ -216,19 +197,7 @@ server.tool(
       };
     }
 
-    return {
-      content: [
-        { type: "text", text: `Terminal screenshot saved: ${outPath}` },
-        {
-          type: "resource",
-          resource: {
-            uri: `file://${outPath}`,
-            mimeType: "image/png",
-            name: basename(outPath),
-          },
-        },
-      ],
-    };
+    return captureResult("Terminal screenshot saved", outPath);
   }
 );
 
@@ -350,15 +319,10 @@ server.tool(
           .filter(Boolean)
           .join("\n"),
       },
-      {
-        type: "resource",
-        resource: {
-          uri: `file://${result.path}`,
-          mimeType: result.path.endsWith(".gif") ? "image/gif" : "video/mp4",
-          name: basename(result.path),
-        },
-      },
     ];
+    if (result.path.endsWith(".gif")) {
+      content.push(await imageBlock(result.path));
+    }
 
     if (returnFrames) {
       const viewed = await readVideoFrames(result.path, { maxFrames });
@@ -414,10 +378,7 @@ server.tool(
           returnFrames ? `Returning up to ${maxFrames} frames so you can review the session.` : "Frames not returned; use read_video to inspect.",
         ].join("\n"),
       },
-      {
-        type: "resource",
-        resource: { uri: `file://${result.path}`, mimeType: "image/gif", name: basename(result.path) },
-      },
+      await imageBlock(result.path),
     ];
 
     if (returnFrames) {

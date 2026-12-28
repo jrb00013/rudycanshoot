@@ -15,7 +15,7 @@ Capture a screenshot and save it to disk.
 | `filename` | string | auto | Output filename |
 | `outputDir` | string | `~/.rudycanshoot/captures/` | Where to save |
 
-**Returns:** File path + resource URI
+**Returns:** File path + inline PNG image (MCP `image` content). Cursor and similar hosts reject `resource` URI payloads.
 
 ---
 

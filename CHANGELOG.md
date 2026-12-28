@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Fixed
+- MCP `take_screenshot`, `capture_url`, and `capture_command` returned `{ type: "resource", resource: { uri } }` which Cursor rejects as an invalid tools/call result. Those tools now return an inline base64 `image` block plus the saved path, matching `read_screenshot`. Video tools no longer emit resource URIs. (`src/mcp_content.js`, `src/server.js`)
 - **Screenshots on WSLg/Weston captured the wrong desktop entirely.** Root-window capture
   (scrot, xwd, ffmpeg x11grab) returns solid black under Xwayland — the X11 root framebuffer
   is a stub there; real pixels only exist per-window via `XComposite`. With none of those
